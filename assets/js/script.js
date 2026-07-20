@@ -625,7 +625,20 @@
       note.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     };
 
-    const handle = (form, successText) => {
+    const showFailure = (form, text) => {
+      const note = document.createElement("p");
+      note.setAttribute("role", "alert");
+      note.className = "js-submit-error";
+      note.style.cssText =
+        "margin-top:var(--space-4);padding:var(--space-4) var(--space-5);" +
+        "color:var(--error);background:rgba(224,73,87,.12);" +
+        "border:1px solid rgba(224,73,87,.3);border-radius:var(--radius-md);";
+      note.textContent = text;
+      form.appendChild(note);
+      note.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    };
+
+    const handle = (form, successText, endpoint) => {
       const fields = selectAll("input, textarea, select", form)
         .filter((f) => f.type !== "hidden" && f.name !== "website");
 
@@ -648,18 +661,43 @@
 
         const btn = form.querySelector("[type='submit']");
         setButtonLoading(btn, true);
+        const oldError = form.querySelector(".js-submit-error");
+        if (oldError) oldError.remove();
 
-        // No backend wired yet — simulate a network round-trip, then confirm.
-        setTimeout(() => {
-          setButtonLoading(btn, false);
-          form.reset();
-          showSuccess(form, successText);
-        }, 1200);
+        // No backend wired for this form — simulate a round-trip, then confirm.
+        if (!endpoint) {
+          setTimeout(() => {
+            setButtonLoading(btn, false);
+            form.reset();
+            showSuccess(form, successText);
+          }, 1200);
+          return;
+        }
+
+        const data = { _subject: "New portfolio inquiry" };
+        fields.forEach((f) => { if (f.name) data[f.name] = f.value.trim(); });
+        if (data.name) data._subject = "New portfolio inquiry from " + data.name;
+
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(data),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            setButtonLoading(btn, false);
+            form.reset();
+            showSuccess(form, successText);
+          })
+          .catch(() => {
+            setButtonLoading(btn, false);
+            showFailure(form, "Something went wrong sending your message. Please email me directly at abdullahafzal8817@gmail.com or reach me on WhatsApp.");
+          });
       });
     };
 
     const contactForm = select(".c-contact__form");
-    if (contactForm) handle(contactForm, "Thanks — your message is in. I’ll reply within one business day.");
+    if (contactForm) handle(contactForm, "Thanks — your message is in. I’ll reply within one business day.", "https://formsubmit.co/ajax/abdullahafzal8817@gmail.com");
 
     const newsletter = select(".c-newsletter");
     if (newsletter) handle(newsletter, "You’re in. Watch your inbox.");
