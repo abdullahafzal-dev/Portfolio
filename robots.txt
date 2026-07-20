@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.abdullahafzal.com/sitemap.xml
+Sitemap: https://abdullahafzalportfolio.github.io/Portfolio/sitemap.xml

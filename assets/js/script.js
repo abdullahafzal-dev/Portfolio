@@ -638,7 +638,7 @@
       note.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     };
 
-    const handle = (form, successText, endpoint) => {
+    const handle = (form, successText, endpoint, subjectBase) => {
       const fields = selectAll("input, textarea, select", form)
         .filter((f) => f.type !== "hidden" && f.name !== "website");
 
@@ -674,9 +674,9 @@
           return;
         }
 
-        const data = { _subject: "New portfolio inquiry" };
+        const data = { _subject: subjectBase || "New portfolio inquiry" };
         fields.forEach((f) => { if (f.name) data[f.name] = f.value.trim(); });
-        if (data.name) data._subject = "New portfolio inquiry from " + data.name;
+        if (data.name) data._subject = data._subject + " from " + data.name;
 
         fetch(endpoint, {
           method: "POST",
@@ -697,10 +697,10 @@
     };
 
     const contactForm = select(".c-contact__form");
-    if (contactForm) handle(contactForm, "Thanks — your message is in. I’ll reply within one business day.", "https://formsubmit.co/ajax/abdullahafzal8817@gmail.com");
+    if (contactForm) handle(contactForm, "Thanks — your message is in. I’ll reply within one business day.", "https://formsubmit.co/ajax/abdullahafzal8817@gmail.com", "New portfolio inquiry");
 
     const newsletter = select(".c-newsletter");
-    if (newsletter) handle(newsletter, "You’re in. Watch your inbox.");
+    if (newsletter) handle(newsletter, "You’re in. Watch your inbox.", "https://formsubmit.co/ajax/abdullahafzal8817@gmail.com", "New newsletter subscriber");
   };
 
   /* ==========================================================================
